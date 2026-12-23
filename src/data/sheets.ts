@@ -75,6 +75,10 @@ export const SHEETS: SheetItem[] = [
     keySignature: 'C Major',
     bpm: 472,
     files: {
+      pdf: {
+        path: '/sheets/love.v.2.pdf',
+        size: '93 KB',
+      },
       txt: {
         path: '/sheets/love.v.2.txt',
         size: '1.7 KB',
