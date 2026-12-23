@@ -81,23 +81,4 @@ export const SHEETS: SheetItem[] = [
       },
     },
   },
-  {
-    id: 'sample-piano-score',
-    title: 'Sample Piano Score (Demo PDF & JSON)',
-    composer: 'Sample Arranger',
-    instrument: 'Piano',
-    difficulty: 'Beginner',
-    keySignature: 'C Major',
-    bpm: 120,
-    files: {
-      pdf: {
-        path: '/sheets/sample-piano-score.pdf',
-        size: '0.5 KB',
-      },
-      json: {
-        path: '/sheets/sample-piano-score.json',
-        size: '0.1 KB',
-      },
-    },
-  },
 ];
