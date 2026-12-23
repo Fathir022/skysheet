@@ -1,0 +1,312 @@
+---
+import type { SheetItem } from '../data/sheets';
+
+interface Props {
+  sheet: SheetItem;
+  index: number;
+}
+
+const { sheet, index } = Astro.props;
+
+const availableFormats = [
+  sheet.files.pdf ? 'pdf' : null,
+  sheet.files.json ? 'json' : null,
+  sheet.files.txt ? 'txt' : null,
+].filter(Boolean) as string[];
+
+const difficultyClass =
+  sheet.difficulty === 'Beginner'
+    ? 'diff-beginner'
+    : sheet.difficulty === 'Intermediate'
+      ? 'diff-intermediate'
+      : 'diff-advanced';
+---
+
+<article
+  class="m3-sheet-card"
+  style={`--enter-delay: ${Math.min(index * 55, 350)}ms`}
+  data-title={sheet.title.toLowerCase()}
+  data-composer={sheet.composer.toLowerCase()}
+  data-instrument={sheet.instrument}
+  data-difficulty={sheet.difficulty}
+  data-formats={availableFormats.join(',')}
+>
+  <div class="card-top">
+    <div class="card-heading">
+      <h2 class="card-title">{sheet.title}</h2>
+      <p class="card-composer">{sheet.composer}</p>
+    </div>
+    <span class={`diff-badge ${difficultyClass}`}>{sheet.difficulty}</span>
+  </div>
+
+  <!-- Metadata Strip: Instrument, Key, BPM -->
+  <div class="meta-strip">
+    <span class="meta-pill">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 18V5l12-2v13" />
+        <circle cx="6" cy="18" r="3" />
+        <circle cx="18" cy="16" r="3" />
+      </svg>
+      {sheet.instrument}
+    </span>
+    <span class="meta-mono">{sheet.keySignature}</span>
+    <span class="meta-mono">{sheet.bpm} BPM</span>
+  </div>
+
+  <!-- Format & File Size Badges -->
+  <div class="format-strip">
+    {sheet.files.pdf && (
+      <span class="format-badge fmt-pdf">
+        <strong>PDF</strong>
+        <span>{sheet.files.pdf.size}</span>
+      </span>
+    )}
+    {sheet.files.json && (
+      <span class="format-badge fmt-json">
+        <strong>JSON</strong>
+        <span>{sheet.files.json.size}</span>
+      </span>
+    )}
+    {sheet.files.txt && (
+      <span class="format-badge fmt-txt">
+        <strong>TXT</strong>
+        <span>{sheet.files.txt.size}</span>
+      </span>
+    )}
+  </div>
+
+  <!-- Action Row -->
+  <div class="card-actions">
+    {sheet.files.pdf && (
+      <button
+        type="button"
+        class="m3-btn m3-btn-tonal m3-interactive js-preview-pdf"
+        data-pdf-src={sheet.files.pdf.path}
+        data-pdf-title={sheet.title}
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        <span>Preview PDF</span>
+      </button>
+    )}
+
+    {sheet.files.pdf && (
+      <a
+        href={sheet.files.pdf.path}
+        download
+        class="m3-btn m3-btn-filled m3-interactive"
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" x2="12" y1="15" y2="3" />
+        </svg>
+        <span>Download PDF</span>
+      </a>
+    )}
+
+    {sheet.files.json && (
+      <a
+        href={sheet.files.json.path}
+        download
+        class="m3-btn m3-btn-filled m3-interactive"
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" x2="12" y1="15" y2="3" />
+        </svg>
+        <span>Download JSON</span>
+      </a>
+    )}
+
+    {sheet.files.txt && (
+      <a
+        href={sheet.files.txt.path}
+        download
+        class="m3-btn m3-btn-filled m3-interactive"
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" x2="12" y1="15" y2="3" />
+        </svg>
+        <span>Download TXT</span>
+      </a>
+    )}
+  </div>
+</article>
+
+<style>
+  .m3-sheet-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    border-radius: 24px;
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+    box-shadow: var(--md-elevation-1);
+    animation: m3-card-enter 480ms var(--md-motion-spring) both;
+    animation-delay: var(--enter-delay, 0ms);
+    transition:
+      transform 380ms var(--md-motion-spring),
+      border-radius 360ms var(--md-motion-spring),
+      background-color 280ms var(--md-motion-standard),
+      box-shadow 300ms var(--md-motion-standard);
+  }
+
+  .m3-sheet-card:hover {
+    transform: translateY(-3px);
+    border-radius: 28px;
+    background-color: var(--md-sys-color-surface-container);
+    box-shadow: var(--md-elevation-2);
+  }
+
+  .m3-sheet-card[hidden] {
+    display: none;
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .card-heading {
+    min-width: 0;
+  }
+
+  .card-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .card-composer {
+    margin: 4px 0 0;
+    font-size: 0.875rem;
+    color: var(--md-sys-color-on-surface-variant);
+    font-weight: 500;
+  }
+
+  .diff-badge {
+    flex-shrink: 0;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .diff-beginner {
+    background-color: var(--tone-beginner-bg);
+    color: var(--tone-beginner-fg);
+  }
+
+  .diff-intermediate {
+    background-color: var(--tone-intermediate-bg);
+    color: var(--tone-intermediate-fg);
+  }
+
+  .diff-advanced {
+    background-color: var(--tone-advanced-bg);
+    color: var(--tone-advanced-fg);
+  }
+
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .meta-mono {
+    padding: 5px 10px;
+    border-radius: 10px;
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .format-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .format-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+  }
+
+  .card-actions {
+    margin-top: auto;
+    padding-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .m3-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 9999px;
+    border: none;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      transform 320ms var(--md-motion-spring),
+      border-radius 260ms var(--md-motion-spring),
+      background-color 220ms var(--md-motion-standard);
+  }
+
+  .m3-btn:active {
+    transform: scale(0.95);
+    border-radius: 14px;
+  }
+
+  .m3-btn-filled {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+
+  .m3-btn-tonal {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+</style>

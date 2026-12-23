@@ -1,0 +1,266 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TopAppBar from '../components/TopAppBar.astro';
+import SearchAndFilters from '../components/SearchAndFilters.astro';
+import SheetCard from '../components/SheetCard.astro';
+import PdfPreviewDialog from '../components/PdfPreviewDialog.astro';
+import { SHEETS } from '../data/sheets';
+
+const instruments = Array.from(new Set(SHEETS.map((s) => s.instrument)));
+const difficulties = ['Beginner', 'Intermediate', 'Advanced'];
+const formats = ['PDF', 'JSON', 'TXT'];
+---
+
+<BaseLayout title="Koleksi Sheet Music">
+  <TopAppBar totalCount={SHEETS.length} />
+
+  <main class="catalog-main">
+    <SearchAndFilters
+      instruments={instruments}
+      difficulties={difficulties}
+      formats={formats}
+    />
+
+    <div id="sheets-grid" class="sheets-grid">
+      {SHEETS.map((sheet, index) => (
+        <SheetCard sheet={sheet} index={index} />
+      ))}
+    </div>
+
+    <div id="empty-state" class="empty-state" hidden>
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+      </div>
+      <h2>Tidak ada sheet yang cocok</h2>
+      <p>Coba ubah kata kunci pencarian atau reset filter yang aktif.</p>
+      <button id="reset-filters-btn" type="button" class="reset-btn m3-interactive">
+        Reset Semua Filter
+      </button>
+    </div>
+  </main>
+
+  <PdfPreviewDialog />
+</BaseLayout>
+
+<style>
+  .catalog-main {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 20px 56px;
+  }
+
+  .sheets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 18px;
+  }
+
+  .empty-state {
+    margin-top: 24px;
+    padding: 48px 24px;
+    border-radius: 28px;
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px dashed var(--md-sys-color-outline-variant);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    animation: m3-card-enter 360ms var(--md-motion-spring);
+  }
+
+  .empty-state[hidden] {
+    display: none;
+  }
+
+  .empty-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 20px;
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    display: grid;
+    place-items: center;
+    margin-bottom: 4px;
+  }
+
+  .empty-state h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .empty-state p {
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.92rem;
+  }
+
+  .reset-btn {
+    margin-top: 8px;
+    height: 40px;
+    padding: 0 20px;
+    border-radius: 9999px;
+    border: none;
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 280ms var(--md-motion-spring);
+  }
+
+  .reset-btn:active {
+    transform: scale(0.95);
+  }
+</style>
+
+<script>
+  // 1. Theme Toggle
+  const themeToggle = document.getElementById('theme-toggle');
+  themeToggle?.addEventListener('click', () => {
+    const html = document.documentElement;
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('m3-theme', next);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', next === 'dark' ? '#121218' : '#FAF8FF');
+  });
+
+  // 2. M3 Ripple Effect
+  document.addEventListener('pointerdown', (e) => {
+    const target = (e.target as HTMLElement | null)?.closest('.m3-interactive') as HTMLElement | null;
+    if (!target) return;
+    const rect = target.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * 2.2;
+    const wave = document.createElement('span');
+    wave.className = 'm3-ripple-wave';
+    wave.style.width = `${size}px`;
+    wave.style.height = `${size}px`;
+    wave.style.left = `${e.clientX - rect.left - size / 2}px`;
+    wave.style.top = `${e.clientY - rect.top - size / 2}px`;
+    target.appendChild(wave);
+    wave.addEventListener('animationend', () => wave.remove(), { once: true });
+  });
+
+  // 3. Instant Search & Morphing Filters
+  const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
+  const clearBtn = document.getElementById('clear-search');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.m3-sheet-card'));
+  const visibleCountEl = document.getElementById('visible-count');
+  const emptyState = document.getElementById('empty-state');
+  const resetFiltersBtn = document.getElementById('reset-filters-btn');
+  const filterChips = Array.from(document.querySelectorAll<HTMLButtonElement>('.m3-chip'));
+
+  const state = {
+    query: '',
+    instrument: 'all',
+    difficulty: 'all',
+    format: 'all',
+  };
+
+  function applyFilters() {
+    let shown = 0;
+    const q = state.query.trim().toLowerCase();
+
+    cards.forEach((card) => {
+      const title = card.dataset.title || '';
+      const composer = card.dataset.composer || '';
+      const instrument = card.dataset.instrument || '';
+      const difficulty = card.dataset.difficulty || '';
+      const formats = (card.dataset.formats || '').split(',');
+
+      const matchQuery = !q || title.includes(q) || composer.includes(q);
+      const matchInstrument = state.instrument === 'all' || instrument === state.instrument;
+      const matchDifficulty = state.difficulty === 'all' || difficulty === state.difficulty;
+      const matchFormat = state.format === 'all' || formats.includes(state.format);
+
+      const visible = matchQuery && matchInstrument && matchDifficulty && matchFormat;
+      card.hidden = !visible;
+      if (visible) shown += 1;
+    });
+
+    if (visibleCountEl) visibleCountEl.textContent = String(shown);
+    if (emptyState) emptyState.hidden = shown > 0;
+    if (clearBtn) clearBtn.hidden = q.length === 0;
+  }
+
+  searchInput?.addEventListener('input', () => {
+    state.query = searchInput.value;
+    applyFilters();
+  });
+
+  clearBtn?.addEventListener('click', () => {
+    if (!searchInput) return;
+    searchInput.value = '';
+    state.query = '';
+    applyFilters();
+    searchInput.focus();
+  });
+
+  filterChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const type = chip.dataset.filterType as 'instrument' | 'difficulty' | 'format' | undefined;
+      const val = chip.dataset.filterValue;
+      if (!type || !val) return;
+
+      state[type] = val;
+      filterChips
+        .filter((c) => c.dataset.filterType === type)
+        .forEach((c) => c.classList.toggle('is-selected', c.dataset.filterValue === val));
+
+      applyFilters();
+    });
+  });
+
+  resetFiltersBtn?.addEventListener('click', () => {
+    state.query = '';
+    state.instrument = 'all';
+    state.difficulty = 'all';
+    state.format = 'all';
+    if (searchInput) searchInput.value = '';
+    filterChips.forEach((c) => c.classList.toggle('is-selected', c.dataset.filterValue === 'all'));
+    applyFilters();
+  });
+
+  // 4. Lazy PDF Preview Modal
+  const dialog = document.getElementById('pdf-preview-dialog') as HTMLDialogElement | null;
+  const frame = document.getElementById('pdf-preview-frame') as HTMLIFrameElement | null;
+  const dialogTitle = document.getElementById('pdf-dialog-title');
+  const openTabLink = document.getElementById('pdf-open-new-tab') as HTMLAnchorElement | null;
+  const dialogDownload = document.getElementById('pdf-dialog-download') as HTMLAnchorElement | null;
+  const closeBtn = document.getElementById('pdf-dialog-close');
+
+  document.querySelectorAll<HTMLButtonElement>('.js-preview-pdf').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const src = btn.dataset.pdfSrc;
+      const title = btn.dataset.pdfTitle || 'Partitur PDF';
+      if (!src || !dialog || !frame) return;
+
+      if (dialogTitle) dialogTitle.textContent = title;
+      if (openTabLink) openTabLink.href = src;
+      if (dialogDownload) dialogDownload.href = src;
+      frame.src = src;
+      dialog.showModal();
+    });
+  });
+
+  function closePdfModal() {
+    if (!dialog || !frame) return;
+    dialog.close();
+    frame.src = 'about:blank';
+  }
+
+  closeBtn?.addEventListener('click', closePdfModal);
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) closePdfModal();
+  });
+  dialog?.addEventListener('cancel', () => {
+    if (frame) frame.src = 'about:blank';
+  });
+</script>

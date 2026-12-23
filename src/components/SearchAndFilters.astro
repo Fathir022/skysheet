@@ -1,0 +1,275 @@
+---
+interface Props {
+  instruments: string[];
+  difficulties: string[];
+  formats: string[];
+}
+
+const { instruments, difficulties, formats } = Astro.props;
+---
+
+<section class="controls-section" aria-label="Pencarian dan Filter">
+  <!-- M3 Pill Search Bar -->
+  <div class="m3-search-bar">
+    <span class="search-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.3-4.3" />
+      </svg>
+    </span>
+    <input
+      id="search-input"
+      type="search"
+      placeholder="Cari judul lagu, komposer, atau arranger..."
+      autocomplete="off"
+      aria-label="Cari judul lagu atau komposer"
+    />
+    <button
+      id="clear-search"
+      type="button"
+      class="clear-btn m3-interactive"
+      aria-label="Hapus pencarian"
+      hidden
+    >
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M18 6 6 18M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Expressive Morphing Filter Chips -->
+  <div class="filter-rows">
+    <div class="filter-group" role="group" aria-label="Filter Instrumen">
+      <span class="filter-label">Instrumen</span>
+      <div class="chips-wrap">
+        <button type="button" class="m3-chip m3-interactive is-selected" data-filter-type="instrument" data-filter-value="all">
+          <span class="chip-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
+          <span>Semua</span>
+        </button>
+        {instruments.map((inst) => (
+          <button type="button" class="m3-chip m3-interactive" data-filter-type="instrument" data-filter-value={inst}>
+            <span class="chip-check" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
+            <span>{inst}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="filter-group" role="group" aria-label="Filter Tingkat Kesulitan">
+      <span class="filter-label">Kesulitan</span>
+      <div class="chips-wrap">
+        <button type="button" class="m3-chip m3-interactive is-selected" data-filter-type="difficulty" data-filter-value="all">
+          <span class="chip-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
+          <span>Semua</span>
+        </button>
+        {difficulties.map((diff) => (
+          <button type="button" class="m3-chip m3-interactive" data-filter-type="difficulty" data-filter-value={diff}>
+            <span class="chip-check" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
+            <span>{diff}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="filter-group" role="group" aria-label="Filter Format File">
+      <span class="filter-label">Format</span>
+      <div class="chips-wrap">
+        <button type="button" class="m3-chip m3-interactive is-selected" data-filter-type="format" data-filter-value="all">
+          <span class="chip-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </span>
+          <span>Semua</span>
+        </button>
+        {formats.map((fmt) => (
+          <button type="button" class="m3-chip m3-interactive" data-filter-type="format" data-filter-value={fmt.toLowerCase()}>
+            <span class="chip-check" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </span>
+            <span>{fmt}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .controls-section {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: 26px;
+  }
+
+  .m3-search-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 56px;
+    padding: 0 18px;
+    border-radius: 9999px;
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    border: 1.5px solid transparent;
+    box-shadow: var(--md-elevation-1);
+    transition:
+      background-color 260ms var(--md-motion-standard),
+      border-color 260ms var(--md-motion-standard),
+      box-shadow 300ms var(--md-motion-spring),
+      transform 320ms var(--md-motion-spring);
+  }
+
+  .m3-search-bar:focus-within {
+    background-color: var(--md-sys-color-surface-container-lowest);
+    border-color: var(--md-sys-color-primary);
+    box-shadow: var(--md-elevation-2);
+    transform: translateY(-1px);
+  }
+
+  .search-icon {
+    display: grid;
+    place-items: center;
+    color: var(--md-sys-color-on-surface-variant);
+    flex-shrink: 0;
+  }
+
+  #search-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    outline: none;
+  }
+
+  #search-input::placeholder {
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  #search-input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .clear-btn {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 9999px;
+    background-color: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface-variant);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    animation: m3-card-enter 240ms var(--md-motion-spring);
+  }
+
+  .clear-btn[hidden] {
+    display: none;
+  }
+
+  .filter-rows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 24px;
+    align-items: center;
+  }
+
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .filter-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* M3 Expressive Morphing Filter Chip */
+  .m3-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    background-color: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      border-radius 360ms var(--md-motion-spring),
+      background-color 240ms var(--md-motion-standard),
+      color 240ms var(--md-motion-standard),
+      border-color 240ms var(--md-motion-standard),
+      padding 320ms var(--md-motion-spring),
+      transform 280ms var(--md-motion-spring);
+  }
+
+  .m3-chip:active {
+    transform: scale(0.93);
+  }
+
+  .m3-chip.is-selected {
+    border-radius: 9999px;
+    border-color: transparent;
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    padding: 0 16px 0 12px;
+    gap: 6px;
+  }
+
+  .chip-check {
+    display: inline-grid;
+    place-items: center;
+    width: 0;
+    opacity: 0;
+    transform: scale(0.4);
+    overflow: hidden;
+    transition:
+      width 300ms var(--md-motion-spring),
+      opacity 220ms var(--md-motion-standard),
+      transform 340ms var(--md-motion-spring);
+  }
+
+  .m3-chip.is-selected .chip-check {
+    width: 16px;
+    opacity: 1;
+    transform: scale(1);
+  }
+</style>
