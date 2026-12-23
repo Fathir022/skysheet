@@ -20,6 +20,9 @@ const difficultyClass =
     : sheet.difficulty === 'Intermediate'
       ? 'diff-intermediate'
       : 'diff-advanced';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const withBase = (p: string) => `${base}${p}`;
 ---
 
 <article
@@ -81,7 +84,7 @@ const difficultyClass =
       <button
         type="button"
         class="m3-btn m3-btn-tonal m3-interactive js-preview-pdf"
-        data-pdf-src={sheet.files.pdf.path}
+        data-pdf-src={withBase(sheet.files.pdf.path)}
         data-pdf-title={sheet.title}
       >
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -94,7 +97,7 @@ const difficultyClass =
 
     {sheet.files.pdf && (
       <a
-        href={sheet.files.pdf.path}
+        href={withBase(sheet.files.pdf.path)}
         download
         class="m3-btn m3-btn-filled m3-interactive"
       >
@@ -109,7 +112,7 @@ const difficultyClass =
 
     {sheet.files.json && (
       <a
-        href={sheet.files.json.path}
+        href={withBase(sheet.files.json.path)}
         download
         class="m3-btn m3-btn-filled m3-interactive"
       >
@@ -124,7 +127,7 @@ const difficultyClass =
 
     {sheet.files.txt && (
       <a
-        href={sheet.files.txt.path}
+        href={withBase(sheet.files.txt.path)}
         download
         class="m3-btn m3-btn-filled m3-interactive"
       >
